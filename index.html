@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simpele Overhoring Italiaans</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --terracotta: #C1440E;
+    --creme: #FAF3E0;
+    --olijf: #5C7A3E;
+    --goud: #D4A843;
+    --blauw: #1B3A6B;
+    --creme-dark: #F0E6C8;
+    --terracotta-light: #E8956A;
+    --shadow: rgba(27,58,107,0.15);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Lato', sans-serif;
+    background: var(--creme);
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse at 20% 10%, rgba(193,68,14,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 90%, rgba(92,122,62,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 60% 40%, rgba(212,168,67,0.04) 0%, transparent 40%);
+  }
+
+  .screen { display: none; }
+  .screen.active { display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding: 40px 20px; }
+
+  /* ── DECORATIEVE HEADER ── */
+  .app-header {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+  .app-header .ornament {
+    color: var(--goud);
+    font-size: 22px;
+    letter-spacing: 8px;
+    margin-bottom: 6px;
+    display: block;
+  }
+  .app-header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.4rem;
+    color: var(--blauw);
+    letter-spacing: 0.5px;
+    line-height: 1.2;
+  }
+  .app-header h1 span { color: var(--terracotta); }
+  .app-header .subtitle {
+    font-size: 0.95rem;
+    color: #7a6a50;
+    margin-top: 6px;
+    font-style: italic;
+    letter-spacing: 0.3px;
+  }
+  .divider {
+    width: 80px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--goud), transparent);
+    margin: 12px auto 0;
+  }
+
+  /* ── KAART ── */
+  .card {
+    background: white;
+    border-radius: 20px;
+    padding: 36px 40px;
+    box-shadow: 0 8px 32px var(--shadow), 0 2px 8px rgba(0,0,0,0.05);
+    width: 100%;
+    max-width: 560px;
+    border: 1px solid rgba(212,168,67,0.2);
+  }
+
+  /* ── STARTSCHERM ── */
+  .type-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 20px 0 28px;
+  }
+  .type-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 2px solid var(--creme-dark);
+    transition: all 0.2s;
+    font-size: 0.9rem;
+    color: #3a3220;
+    user-select: none;
+  }
+  .type-label:hover { border-color: var(--goud); background: #fffaf0; }
+  .type-label input[type="checkbox"] { display: none; }
+  .type-label .check-box {
+    width: 20px; height: 20px;
+    border: 2px solid #c8b896;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-size: 12px;
+    color: white;
+    background: white;
+    transition: all 0.2s;
+  }
+  .type-label.selected { border-color: var(--terracotta); background: #fff5f0; }
+  .type-label.selected .check-box { background: var(--terracotta); border-color: var(--terracotta); }
+  .type-label.selected .check-box::after { content: '✓'; }
+
+  .type-label-full {
+    grid-column: 1 / -1;
+    border-color: var(--blauw);
+    background: #f0f4fa;
+    color: var(--blauw);
+    font-weight: 700;
+  }
+  .type-label-full:hover { background: #e5ecf9; }
+  .type-label-full.selected { background: #e5ecf9; border-color: var(--blauw); }
+  .type-label-full.selected .check-box { background: var(--blauw); border-color: var(--blauw); }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    color: var(--blauw);
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+  .section-hint { font-size: 0.82rem; color: #9a8a6a; margin-bottom: 2px; }
+
+  /* ── KNOPPEN ── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: 'Lato', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+    padding: 14px 28px;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--terracotta), #a83608);
+    color: white;
+    box-shadow: 0 4px 16px rgba(193,68,14,0.35);
+    width: 100%;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(193,68,14,0.45); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .btn-secondary {
+    background: white;
+    color: var(--blauw);
+    border: 2px solid var(--blauw);
+    flex: 1;
+  }
+  .btn-secondary:hover { background: #f0f4fa; }
+
+  .btn-olijf {
+    background: linear-gradient(135deg, var(--olijf), #4a6230);
+    color: white;
+    box-shadow: 0 4px 16px rgba(92,122,62,0.3);
+    flex: 1;
+  }
+  .btn-olijf:hover { transform: translateY(-2px); }
+
+  /* ── VRAAGSCHERM ── */
+  .progress-bar-wrap {
+    width: 100%;
+    max-width: 560px;
+    margin-bottom: 20px;
+  }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    color: #7a6a50;
+    margin-bottom: 6px;
+  }
+  .progress-bar {
+    height: 8px;
+    background: var(--creme-dark);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--terracotta), var(--goud));
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+
+  .badge-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    padding: 4px 12px;
+    border-radius: 99px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+  .badge-type { background: #f0f4fa; color: var(--blauw); }
+  .badge-niveau-1 { background: #edf8e9; color: #2d7a1a; }
+  .badge-niveau-2 { background: #fff8e1; color: #b8820a; }
+  .badge-niveau-3 { background: #fdecea; color: #c0392b; }
+  .badge-richting { background: #f5f0fa; color: #6c3fa0; }
+  .badge-herhaling { background: #fff3e0; color: #e65100; font-style: italic; }
+
+  .vraag-woord {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.6rem;
+    color: var(--blauw);
+    text-align: center;
+    padding: 28px 20px;
+    background: var(--creme);
+    border-radius: 16px;
+    margin: 4px 0 24px;
+    border: 2px solid var(--creme-dark);
+    line-height: 1.3;
+    word-break: break-word;
+  }
+
+  .input-wrap { position: relative; margin-bottom: 16px; }
+  .antwoord-input {
+    width: 100%;
+    padding: 14px 18px;
+    font-family: 'Lato', sans-serif;
+    font-size: 1.05rem;
+    border: 2px solid var(--creme-dark);
+    border-radius: 12px;
+    outline: none;
+    background: white;
+    color: #2a1f10;
+    transition: border-color 0.2s;
+  }
+  .antwoord-input:focus { border-color: var(--goud); }
+  .antwoord-input.correct { border-color: var(--olijf); background: #f4fbf0; }
+  .antwoord-input.spelfout { border-color: #e8950a; background: #fffbf0; }
+  .antwoord-input.fout { border-color: var(--terracotta); background: #fff5f0; }
+
+  .feedback-box {
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    display: none;
+  }
+  .feedback-box.show { display: block; }
+  .feedback-correct { background: #edf8e9; border-left: 4px solid var(--olijf); color: #1f5c0d; }
+  .feedback-spelfout { background: #fff8e6; border-left: 4px solid #e8950a; color: #7a4d00; }
+  .feedback-fout { background: #fdecea; border-left: 4px solid var(--terracotta); color: #7a1a0a; }
+  .feedback-box strong { font-weight: 700; }
+
+  .btn-row { display: flex; gap: 10px; }
+
+  /* ── EINDSCHERM ── */
+  .score-ring {
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    background: conic-gradient(var(--olijf) 0% var(--score-pct, 0%), var(--creme-dark) 0%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    position: relative;
+  }
+  .score-ring::before {
+    content: '';
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: white;
+    position: absolute;
+  }
+  .score-ring .score-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.9rem;
+    font-weight: 700;
+    color: var(--blauw);
+    position: relative;
+    z-index: 1;
+  }
+
+  .eind-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    color: var(--blauw);
+    text-align: center;
+    margin-bottom: 6px;
+  }
+  .eind-subtitle { text-align: center; color: #7a6a50; font-size: 0.9rem; margin-bottom: 24px; }
+
+  .fouten-lijst { margin-top: 4px; }
+  .fout-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--creme-dark);
+    gap: 12px;
+    font-size: 0.88rem;
+  }
+  .fout-item:last-child { border-bottom: none; }
+  .fout-item .fout-woord { color: var(--blauw); font-weight: 700; }
+  .fout-item .fout-antwoord { color: var(--terracotta); }
+  .fout-item .fout-correct { color: var(--olijf); font-weight: 700; }
+  .fout-pijl { color: #aaa; }
+
+  .geen-fouten {
+    text-align: center;
+    padding: 20px;
+    color: var(--olijf);
+    font-weight: 700;
+    font-size: 1rem;
+  }
+
+  .herhaling-banner {
+    background: linear-gradient(135deg, #fff3e0, #ffe0b2);
+    border: 2px solid #ff9800;
+    border-radius: 14px;
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    text-align: center;
+    font-weight: 700;
+    color: #e65100;
+    font-size: 0.95rem;
+    width: 100%;
+    max-width: 560px;
+  }
+
+  /* ── ANIMATIES ── */
+  @keyframes pop {
+    0% { transform: scale(0.95); opacity: 0; }
+    70% { transform: scale(1.02); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .pop { animation: pop 0.25s ease forwards; }
+
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20%,60% { transform: translateX(-6px); }
+    40%,80% { transform: translateX(6px); }
+  }
+  .shake { animation: shake 0.35s ease; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    .app-header h1 { font-size: 1.8rem; }
+    .card { padding: 24px 20px; }
+    .type-grid { grid-template-columns: 1fr; }
+    .vraag-woord { font-size: 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════ STARTSCHERM ══════════════ -->
+<div id="startScherm" class="screen active">
+  <div class="app-header">
+    <span class="ornament">✦ &nbsp; ✦ &nbsp; ✦</span>
+    <h1>Simpele Overhoring<br><span>Italiaans</span></h1>
+    <p class="subtitle">Impara le parole — stap voor stap</p>
+    <div class="divider"></div>
+  </div>
+
+  <div class="card">
+    <p class="section-title">Kies woordtype(s)</p>
+    <p class="section-hint">Selecteer de categorieen die je wilt oefenen</p>
+
+    <div class="type-grid" id="typeGrid">
+      <label class="type-label type-label-full" data-type="alles">
+        <input type="checkbox" value="alles">
+        <span class="check-box"></span>
+        Alles
+      </label>
+      <label class="type-label" data-type="Werkwoord">
+        <input type="checkbox" value="Werkwoord">
+        <span class="check-box"></span>
+        Werkwoorden
+      </label>
+      <label class="type-label" data-type="Zelfstandig naamwoord">
+        <input type="checkbox" value="Zelfstandig naamwoord">
+        <span class="check-box"></span>
+        Zelfst. naamwoorden
+      </label>
+      <label class="type-label" data-type="Bijvoeglijk naamwoord">
+        <input type="checkbox" value="Bijvoeglijk naamwoord">
+        <span class="check-box"></span>
+        Bijv. naamwoorden
+      </label>
+      <label class="type-label" data-type="Voorzetsel">
+        <input type="checkbox" value="Voorzetsel">
+        <span class="check-box"></span>
+        Voorzetsels
+      </label>
+      <label class="type-label" data-type="Bijwoord">
+        <input type="checkbox" value="Bijwoord">
+        <span class="check-box"></span>
+        Bijwoorden
+      </label>
+      <label class="type-label" data-type="Voornaamwoord">
+        <input type="checkbox" value="Voornaamwoord">
+        <span class="check-box"></span>
+        Voornaamwoorden
+      </label>
+      <label class="type-label" data-type="Verbindingswoord">
+        <input type="checkbox" value="Verbindingswoord">
+        <span class="check-box"></span>
+        Verbindingswoorden
+      </label>
+      <label class="type-label" data-type="Ontkenningswoord">
+        <input type="checkbox" value="Ontkenningswoord">
+        <span class="check-box"></span>
+        Ontkenningswoorden
+      </label>
+    </div>
+
+    <button class="btn btn-primary" id="startBtn" disabled onclick="startSessie()">
+      Start sessie
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════ VRAAGSCHERM ══════════════ -->
+<div id="vraagScherm" class="screen">
+  <div class="app-header">
+    <span class="ornament">✦ &nbsp; ✦ &nbsp; ✦</span>
+    <h1>Simpele Overhoring <span>Italiaans</span></h1>
+    <div class="divider"></div>
+  </div>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-meta">
+      <span id="vraagTeller">Vraag 1 van 20</span>
+      <span id="scoreLabel">Score: 0/0</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div id="herhalingBanner" class="herhaling-banner" style="display:none">
+    🔄 Herhalingsronde — oefen de woorden die je nog niet kende
+  </div>
+
+  <div class="card pop" id="vraagCard">
+    <div class="badge-row" id="badgeRow"></div>
+    <div class="vraag-woord" id="vraagWoord">—</div>
+
+    <div class="input-wrap">
+      <input type="text" class="antwoord-input" id="antwoordInput"
+        placeholder="Typ je antwoord..." autocomplete="off" autocorrect="off"
+        spellcheck="false" autocapitalize="off">
+    </div>
+
+    <div class="feedback-box" id="feedbackBox"></div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" id="controleerBtn" onclick="controleer()">Controleer</button>
+      <button class="btn btn-olijf" id="volgendBtn" onclick="volgende()" style="display:none">Volgende →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ EINDSCHERM ══════════════ -->
+<div id="eindScherm" class="screen">
+  <div class="app-header">
+    <span class="ornament">✦ &nbsp; ✦ &nbsp; ✦</span>
+    <h1>Sessie <span>afgerond!</span></h1>
+    <div class="divider"></div>
+  </div>
+
+  <div class="card">
+    <div class="score-ring" id="scoreRing">
+      <span class="score-num" id="scoreNum">0%</span>
+    </div>
+    <p class="eind-title" id="eindTitel">Goed gedaan!</p>
+    <p class="eind-subtitle" id="eindSubtitel"></p>
+
+    <div id="foutenContainer" class="fouten-lijst"></div>
+
+    <div class="btn-row" style="margin-top:28px; gap:12px">
+      <button class="btn btn-secondary" onclick="nieuweSessie()">Nieuwe sessie</button>
+      <button class="btn btn-olijf" onclick="zelfdeInstellingen()">Opnieuw ↺</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+//  WOORDDATA (206 woorden)
+// ═══════════════════════════════════════════
+const WOORDDATA = [{"nl":"ik ben","it":"sono","type":"Werkwoord","niveau":1},{"nl":"jij bent","it":"sei","type":"Werkwoord","niveau":1},{"nl":"hij/zij is","it":"è","type":"Werkwoord","niveau":1},{"nl":"wij zijn","it":"siamo","type":"Werkwoord","niveau":1},{"nl":"jullie zijn","it":"siete","type":"Werkwoord","niveau":1},{"nl":"zij zijn","it":"sono","type":"Werkwoord","niveau":1},{"nl":"ik heb","it":"ho","type":"Werkwoord","niveau":1},{"nl":"jij hebt","it":"hai","type":"Werkwoord","niveau":1},{"nl":"hij/zij heeft","it":"ha","type":"Werkwoord","niveau":1},{"nl":"wij hebben","it":"abbiamo","type":"Werkwoord","niveau":1},{"nl":"jullie hebben","it":"avete","type":"Werkwoord","niveau":3},{"nl":"zij hebben","it":"hanno","type":"Werkwoord","niveau":2},{"nl":"ik doe/maak","it":"faccio","type":"Werkwoord","niveau":2},{"nl":"jij doet/maakt","it":"fai","type":"Werkwoord","niveau":2},{"nl":"hij/zij doet","it":"fa","type":"Werkwoord","niveau":2},{"nl":"wij doen","it":"facciamo","type":"Werkwoord","niveau":2},{"nl":"jullie doen","it":"fate","type":"Werkwoord","niveau":3},{"nl":"zij doen","it":"fanno","type":"Werkwoord","niveau":2},{"nl":"ik ga","it":"vado","type":"Werkwoord","niveau":2},{"nl":"jij gaat","it":"vai","type":"Werkwoord","niveau":1},{"nl":"hij/zij gaat","it":"va","type":"Werkwoord","niveau":1},{"nl":"wij gaan","it":"andiamo","type":"Werkwoord","niveau":1},{"nl":"jullie gaan","it":"andate","type":"Werkwoord","niveau":2},{"nl":"zij gaan","it":"vanno","type":"Werkwoord","niveau":2},{"nl":"ik wil","it":"voglio","type":"Werkwoord","niveau":1},{"nl":"jij wilt","it":"vuoi","type":"Werkwoord","niveau":1},{"nl":"hij/zij wil","it":"vuole","type":"Werkwoord","niveau":2},{"nl":"wij willen","it":"vogliamo","type":"Werkwoord","niveau":2},{"nl":"jullie willen","it":"volete","type":"Werkwoord","niveau":3},{"nl":"zij willen","it":"vogliono","type":"Werkwoord","niveau":3},{"nl":"ik kan","it":"posso","type":"Werkwoord","niveau":3},{"nl":"jij kan","it":"puoi","type":"Werkwoord","niveau":2},{"nl":"hij/zij kan","it":"può","type":"Werkwoord","niveau":3},{"nl":"wij kunnen","it":"possiamo","type":"Werkwoord","niveau":3},{"nl":"jullie kunnen","it":"potete","type":"Werkwoord","niveau":3},{"nl":"zij kunnen","it":"possono","type":"Werkwoord","niveau":3},{"nl":"ik moet","it":"devo","type":"Werkwoord","niveau":1},{"nl":"jij moet","it":"devi","type":"Werkwoord","niveau":1},{"nl":"hij/zij moet","it":"deve","type":"Werkwoord","niveau":1},{"nl":"wij moeten","it":"dobbiamo","type":"Werkwoord","niveau":2},{"nl":"jullie moeten","it":"dovete","type":"Werkwoord","niveau":3},{"nl":"zij moeten","it":"devono","type":"Werkwoord","niveau":3},{"nl":"ik weet/kan","it":"so","type":"Werkwoord","niveau":2},{"nl":"jij weet/kan","it":"sai","type":"Werkwoord","niveau":2},{"nl":"hij/zij weet","it":"sa","type":"Werkwoord","niveau":2},{"nl":"wij weten","it":"sappiamo","type":"Werkwoord","niveau":3},{"nl":"jullie weten","it":"sapete","type":"Werkwoord","niveau":3},{"nl":"zij weten","it":"sanno","type":"Werkwoord","niveau":3},{"nl":"ik kom","it":"vengo","type":"Werkwoord","niveau":1},{"nl":"jij komt","it":"vieni","type":"Werkwoord","niveau":2},{"nl":"hij/zij komt","it":"viene","type":"Werkwoord","niveau":2},{"nl":"wij komen","it":"veniamo","type":"Werkwoord","niveau":2},{"nl":"jullie komen","it":"venite","type":"Werkwoord","niveau":2},{"nl":"zij komen","it":"vengono","type":"Werkwoord","niveau":2},{"nl":"ik zeg","it":"dico","type":"Werkwoord","niveau":3},{"nl":"jij zegt","it":"dici","type":"Werkwoord","niveau":3},{"nl":"hij/zij zegt","it":"dice","type":"Werkwoord","niveau":3},{"nl":"wij zeggen","it":"diciamo","type":"Werkwoord","niveau":3},{"nl":"jullie zeggen","it":"dite","type":"Werkwoord","niveau":3},{"nl":"zij zeggen","it":"dicono","type":"Werkwoord","niveau":3},{"nl":"ik praat","it":"parlo","type":"Werkwoord","niveau":1},{"nl":"jij praat","it":"parli","type":"Werkwoord","niveau":1},{"nl":"hij/zij praat","it":"parla","type":"Werkwoord","niveau":1},{"nl":"wij praten","it":"parliamo","type":"Werkwoord","niveau":1},{"nl":"jullie praten","it":"parlate","type":"Werkwoord","niveau":1},{"nl":"zij praten","it":"parlano","type":"Werkwoord","niveau":2},{"nl":"ik eet","it":"mangio","type":"Werkwoord","niveau":1},{"nl":"jij eet","it":"mangi","type":"Werkwoord","niveau":1},{"nl":"hij/zij eet","it":"mangia","type":"Werkwoord","niveau":1},{"nl":"wij eten","it":"mangiamo","type":"Werkwoord","niveau":1},{"nl":"jullie eten","it":"mangiate","type":"Werkwoord","niveau":1},{"nl":"zij eten","it":"mangiano","type":"Werkwoord","niveau":1},{"nl":"ik drink","it":"bevo","type":"Werkwoord","niveau":1},{"nl":"jij drinkt","it":"bevi","type":"Werkwoord","niveau":1},{"nl":"hij/zij drinkt","it":"beve","type":"Werkwoord","niveau":1},{"nl":"wij drinken","it":"beviamo","type":"Werkwoord","niveau":2},{"nl":"jullie drinken","it":"bevete","type":"Werkwoord","niveau":2},{"nl":"zij drinken","it":"bevono","type":"Werkwoord","niveau":2},{"nl":"ik slaap","it":"dormo","type":"Werkwoord","niveau":1},{"nl":"jij slaapt","it":"dormi","type":"Werkwoord","niveau":1},{"nl":"hij/zij slaapt","it":"dorme","type":"Werkwoord","niveau":1},{"nl":"wij slapen","it":"dormiamo","type":"Werkwoord","niveau":2},{"nl":"jullie slapen","it":"dormite","type":"Werkwoord","niveau":2},{"nl":"zij slapen","it":"dormono","type":"Werkwoord","niveau":2},{"nl":"ik begrijp","it":"capisco","type":"Werkwoord","niveau":1},{"nl":"jij begrijpt","it":"capisci","type":"Werkwoord","niveau":1},{"nl":"hij/zij begrijpt","it":"capisce","type":"Werkwoord","niveau":1},{"nl":"wij begrijpen","it":"capiamo","type":"Werkwoord","niveau":1},{"nl":"jullie begrijpen","it":"capite","type":"Werkwoord","niveau":2},{"nl":"zij begrijpen","it":"capiscono","type":"Werkwoord","niveau":2},{"nl":"ik ben/blijf","it":"sto","type":"Werkwoord","niveau":2},{"nl":"jij bent/blijft","it":"stai","type":"Werkwoord","niveau":2},{"nl":"hij/zij is/blijft","it":"sta","type":"Werkwoord","niveau":2},{"nl":"wij zijn/blijven","it":"stiamo","type":"Werkwoord","niveau":3},{"nl":"jullie zijn/blijven","it":"state","type":"Werkwoord","niveau":3},{"nl":"zij zijn/blijven","it":"stanno","type":"Werkwoord","niveau":3},{"nl":"ik zie","it":"vedo","type":"Werkwoord","niveau":2},{"nl":"jij ziet","it":"vedi","type":"Werkwoord","niveau":2},{"nl":"hij/zij ziet","it":"vede","type":"Werkwoord","niveau":2},{"nl":"wij zien","it":"vediamo","type":"Werkwoord","niveau":3},{"nl":"jullie zien","it":"vedete","type":"Werkwoord","niveau":3},{"nl":"zij zien","it":"vedono","type":"Werkwoord","niveau":3},{"nl":"ik hoor/voel","it":"sento","type":"Werkwoord","niveau":2},{"nl":"jij hoort/voelt","it":"senti","type":"Werkwoord","niveau":2},{"nl":"hij/zij hoort","it":"sente","type":"Werkwoord","niveau":2},{"nl":"wij horen","it":"sentiamo","type":"Werkwoord","niveau":3},{"nl":"jullie horen","it":"sentite","type":"Werkwoord","niveau":3},{"nl":"zij horen","it":"sentono","type":"Werkwoord","niveau":3},{"nl":"ik geef","it":"do","type":"Werkwoord","niveau":2},{"nl":"jij geeft","it":"dai","type":"Werkwoord","niveau":2},{"nl":"hij/zij geeft","it":"dà","type":"Werkwoord","niveau":2},{"nl":"wij geven","it":"diamo","type":"Werkwoord","niveau":3},{"nl":"jullie geven","it":"date","type":"Werkwoord","niveau":3},{"nl":"zij geven","it":"danno","type":"Werkwoord","niveau":3},{"nl":"ik neem/pak","it":"prendo","type":"Werkwoord","niveau":2},{"nl":"jij neemt/pakt","it":"prendi","type":"Werkwoord","niveau":2},{"nl":"hij/zij neemt","it":"prende","type":"Werkwoord","niveau":2},{"nl":"wij nemen","it":"prendiamo","type":"Werkwoord","niveau":3},{"nl":"jullie nemen","it":"prendete","type":"Werkwoord","niveau":3},{"nl":"zij nemen","it":"prendono","type":"Werkwoord","niveau":3},{"nl":"de man","it":"il uomo","type":"Zelfstandig naamwoord","niveau":1},{"nl":"de vrouw","it":"la donna","type":"Zelfstandig naamwoord","niveau":1},{"nl":"het kind","it":"il bambino","type":"Zelfstandig naamwoord","niveau":1},{"nl":"de jongen","it":"il ragazzo","type":"Zelfstandig naamwoord","niveau":1},{"nl":"het meisje","it":"la ragazza","type":"Zelfstandig naamwoord","niveau":1},{"nl":"de vriend","it":"l'amico","type":"Zelfstandig naamwoord","niveau":1},{"nl":"de moeder","it":"la madre","type":"Zelfstandig naamwoord","niveau":1},{"nl":"de vader","it":"il padre","type":"Zelfstandig naamwoord","niveau":1},{"nl":"de broer","it":"il fratello","type":"Zelfstandig naamwoord","niveau":1},{"nl":"de zus","it":"la sorella","type":"Zelfstandig naamwoord","niveau":1},{"nl":"het brood","it":"il pane","type":"Zelfstandig naamwoord","niveau":1},{"nl":"het water","it":"l'acqua","type":"Zelfstandig naamwoord","niveau":1},{"nl":"de koffie","it":"il caffè","type":"Zelfstandig naamwoord","niveau":1},{"nl":"de wijn","it":"il vino","type":"Zelfstandig naamwoord","niveau":1},{"nl":"het eten","it":"il cibo","type":"Zelfstandig naamwoord","niveau":1},{"nl":"het huis","it":"la casa","type":"Zelfstandig naamwoord","niveau":1},{"nl":"de school","it":"la scuola","type":"Zelfstandig naamwoord","niveau":1},{"nl":"de stad","it":"la città","type":"Zelfstandig naamwoord","niveau":1},{"nl":"de winkel","it":"il negozio","type":"Zelfstandig naamwoord","niveau":1},{"nl":"het restaurant","it":"il ristorante","type":"Zelfstandig naamwoord","niveau":1},{"nl":"het boek","it":"il libro","type":"Zelfstandig naamwoord","niveau":1},{"nl":"de auto","it":"la macchina","type":"Zelfstandig naamwoord","niveau":1},{"nl":"de telefoon","it":"il telefono","type":"Zelfstandig naamwoord","niveau":1},{"nl":"de tas","it":"la borsa","type":"Zelfstandig naamwoord","niveau":1},{"nl":"de sleutel","it":"la chiave","type":"Zelfstandig naamwoord","niveau":1},{"nl":"de dag","it":"il giorno","type":"Zelfstandig naamwoord","niveau":1},{"nl":"de week","it":"la settimana","type":"Zelfstandig naamwoord","niveau":1},{"nl":"de maand","it":"il mese","type":"Zelfstandig naamwoord","niveau":1},{"nl":"het jaar","it":"l'anno","type":"Zelfstandig naamwoord","niveau":1},{"nl":"het uur","it":"l'ora","type":"Zelfstandig naamwoord","niveau":1},{"nl":"ik","it":"io","type":"Voornaamwoord","niveau":1},{"nl":"jij","it":"tu","type":"Voornaamwoord","niveau":1},{"nl":"hij","it":"lui","type":"Voornaamwoord","niveau":1},{"nl":"zij","it":"lei","type":"Voornaamwoord","niveau":1},{"nl":"wij","it":"noi","type":"Voornaamwoord","niveau":1},{"nl":"jullie","it":"voi","type":"Voornaamwoord","niveau":1},{"nl":"zij (mv)","it":"loro","type":"Voornaamwoord","niveau":1},{"nl":"van","it":"di","type":"Voorzetsel","niveau":1},{"nl":"naar / aan","it":"a","type":"Voorzetsel","niveau":1},{"nl":"van / door","it":"da","type":"Voorzetsel","niveau":2},{"nl":"in","it":"in","type":"Voorzetsel","niveau":1},{"nl":"met","it":"con","type":"Voorzetsel","niveau":1},{"nl":"op","it":"su","type":"Voorzetsel","niveau":1},{"nl":"voor","it":"per","type":"Voorzetsel","niveau":1},{"nl":"tussen","it":"tra / fra","type":"Voorzetsel","niveau":2},{"nl":"veel / erg","it":"molto","type":"Bijwoord","niveau":1},{"nl":"weinig","it":"poco","type":"Bijwoord","niveau":1},{"nl":"altijd","it":"sempre","type":"Bijwoord","niveau":1},{"nl":"nooit","it":"mai","type":"Bijwoord","niveau":1},{"nl":"vaak","it":"spesso","type":"Bijwoord","niveau":2},{"nl":"hier","it":"qui / qua","type":"Bijwoord","niveau":1},{"nl":"daar","it":"lì / là","type":"Bijwoord","niveau":1},{"nl":"vandaag","it":"oggi","type":"Bijwoord","niveau":1},{"nl":"gisteren","it":"ieri","type":"Bijwoord","niveau":2},{"nl":"morgen","it":"domani","type":"Bijwoord","niveau":1},{"nl":"en","it":"e","type":"Verbindingswoord","niveau":1},{"nl":"maar","it":"ma","type":"Verbindingswoord","niveau":1},{"nl":"of","it":"o","type":"Verbindingswoord","niveau":1},{"nl":"dat / wat","it":"che","type":"Verbindingswoord","niveau":2},{"nl":"omdat / waarom","it":"perché","type":"Verbindingswoord","niveau":2},{"nl":"ook","it":"anche","type":"Verbindingswoord","niveau":1},{"nl":"toch / echter","it":"però","type":"Verbindingswoord","niveau":1},{"nl":"niet","it":"non","type":"Ontkenningswoord","niveau":1},{"nl":"niets","it":"niente","type":"Ontkenningswoord","niveau":1},{"nl":"niemand","it":"nessuno","type":"Ontkenningswoord","niveau":2},{"nl":"noch...noch","it":"né...né","type":"Ontkenningswoord","niveau":2},{"nl":"groot","it":"grande","type":"Bijvoeglijk naamwoord","niveau":1},{"nl":"klein","it":"piccolo","type":"Bijvoeglijk naamwoord","niveau":1},{"nl":"mooi","it":"bello","type":"Bijvoeglijk naamwoord","niveau":1},{"nl":"lelijk","it":"brutto","type":"Bijvoeglijk naamwoord","niveau":2},{"nl":"goed / lekker","it":"buono","type":"Bijvoeglijk naamwoord","niveau":1},{"nl":"slecht","it":"cattivo","type":"Bijvoeglijk naamwoord","niveau":2},{"nl":"nieuw","it":"nuovo","type":"Bijvoeglijk naamwoord","niveau":1},{"nl":"oud","it":"vecchio","type":"Bijvoeglijk naamwoord","niveau":1},{"nl":"hoog / lang","it":"alto","type":"Bijvoeglijk naamwoord","niveau":1},{"nl":"laag / kort","it":"basso","type":"Bijvoeglijk naamwoord","niveau":2},{"nl":"warm","it":"caldo","type":"Bijvoeglijk naamwoord","niveau":2},{"nl":"koud","it":"freddo","type":"Bijvoeglijk naamwoord","niveau":2},{"nl":"moe","it":"stanco","type":"Bijvoeglijk naamwoord","niveau":2},{"nl":"gelukkig","it":"felice","type":"Bijvoeglijk naamwoord","niveau":1},{"nl":"verdrietig","it":"triste","type":"Bijvoeglijk naamwoord","niveau":1},{"nl":"makkelijk","it":"facile","type":"Bijvoeglijk naamwoord","niveau":1},{"nl":"moeilijk","it":"difficile","type":"Bijvoeglijk naamwoord","niveau":1},{"nl":"snel","it":"veloce","type":"Bijvoeglijk naamwoord","niveau":2},{"nl":"langzaam","it":"lento","type":"Bijvoeglijk naamwoord","niveau":2},{"nl":"aardig","it":"simpatico","type":"Bijvoeglijk naamwoord","niveau":1}];
+
+// ═══════════════════════════════════════════
+//  STAAT
+// ═══════════════════════════════════════════
+let geselecteerdeTypes = new Set();
+let sessieVragen = [];       // [{woord, richting}]
+let huidigeIndex = 0;
+let pogingen = 0;            // pogingen voor huidige vraag
+let aantalGoed = 0;
+let aantalTotaal = 0;
+let foutenHuidigeSessie = []; // {woord, jouwAntwoord, correct}
+let persistentFouten = [];   // blijft over sessies (geen localStorage)
+let isHerhalingsronde = false;
+let autoNext = null;
+
+// ═══════════════════════════════════════════
+//  HULPFUNCTIES
+// ═══════════════════════════════════════════
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function normalize(s) {
+  return s.trim().toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/['']/g, "'");
+}
+
+function levenshtein(a, b) {
+  const m = a.length, n = b.length;
+  const dp = Array.from({length: m + 1}, (_, i) => [i, ...Array(n).fill(0)]);
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++)
+    for (let j = 1; j <= n; j++)
+      dp[i][j] = a[i-1] === b[j-1]
+        ? dp[i-1][j-1]
+        : 1 + Math.min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1]);
+  return dp[m][n];
+}
+
+function checkAnswer(userInput, correct) {
+  const nu = normalize(userInput);
+  const nc = normalize(correct);
+  if (nu === nc) return 'exact';
+  if (levenshtein(nu, nc) === 1) return 'spelfout';
+  return 'fout';
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ═══════════════════════════════════════════
+//  STARTSCHERM
+// ═══════════════════════════════════════════
+document.querySelectorAll('.type-label').forEach(label => {
+  label.addEventListener('click', () => {
+    const cb = label.querySelector('input[type="checkbox"]');
+    const type = label.dataset.type;
+
+    if (type === 'alles') {
+      const allLabels = document.querySelectorAll('.type-label:not([data-type="alles"])');
+      const allesCb = label.querySelector('input');
+      const checked = !allesCb.checked;
+      allesCb.checked = checked;
+      label.classList.toggle('selected', checked);
+      geselecteerdeTypes.clear();
+      allLabels.forEach(l => {
+        l.querySelector('input').checked = checked;
+        l.classList.toggle('selected', checked);
+        if (checked) geselecteerdeTypes.add(l.dataset.type);
+      });
+    } else {
+      cb.checked = !cb.checked;
+      label.classList.toggle('selected', cb.checked);
+      if (cb.checked) geselecteerdeTypes.add(type);
+      else geselecteerdeTypes.delete(type);
+
+      // sync "alles" checkbox
+      const alleLabel = document.querySelector('[data-type="alles"]');
+      const allTypes = [...document.querySelectorAll('.type-label:not([data-type="alles"])')];
+      const allChecked = allTypes.every(l => l.classList.contains('selected'));
+      alleLabel.querySelector('input').checked = allChecked;
+      alleLabel.classList.toggle('selected', allChecked);
+    }
+
+    document.getElementById('startBtn').disabled = geselecteerdeTypes.size === 0;
+  });
+});
+
+// ═══════════════════════════════════════════
+//  SESSIEOPBOUW
+// ═══════════════════════════════════════════
+function buildSession(types, extraFouten = []) {
+  const filtered = WOORDDATA.filter(w => types.has(w.type));
+  const n1 = filtered.filter(w => w.niveau === 1);
+  const n2 = filtered.filter(w => w.niveau === 2);
+  const n3 = filtered.filter(w => w.niveau === 3);
+
+  const helft = 10;
+  const c1 = Math.round(helft * 0.8);
+  const c2 = Math.round(helft * 0.15);
+  const c3 = helft - c1 - c2;
+
+  function pick(pool, n) {
+    return shuffle(pool).slice(0, Math.min(n, pool.length));
+  }
+
+  let gekozen = [
+    ...pick(n1, c1),
+    ...pick(n2, c2),
+    ...pick(n3, c3),
+  ];
+
+  // Aanvullen als een niveau-pool te klein is
+  if (gekozen.length < helft) {
+    const gekozenSet = new Set(gekozen.map(w => w.nl + w.it));
+    const rest = shuffle(filtered.filter(w => !gekozenSet.has(w.nl + w.it)));
+    gekozen = [...gekozen, ...rest.slice(0, helft - gekozen.length)];
+  }
+
+  gekozen = shuffle(gekozen).slice(0, helft);
+
+  // Voeg extra fouten uit vorige sessies toe (max 5)
+  const extraUniek = extraFouten.filter(e =>
+    !gekozen.some(g => g.nl === e.nl && g.it === e.it)
+  ).slice(0, 5);
+
+  const basisWoorden = [...gekozen, ...extraUniek];
+
+  // Eerste helft: IT→NL (Italiaans zien, Nederlands antwoorden)
+  // Tweede helft: NL→IT (Nederlands zien, Italiaans antwoorden) — dezelfde woorden
+  const vragen = [
+    ...basisWoorden.map(w => ({ woord: w, richting: 'IT→NL' })),
+    ...shuffle(basisWoorden).map(w => ({ woord: w, richting: 'NL→IT' })),
+  ];
+
+  return vragen;
+}
+
+function buildHerhalingsronde(fouten) {
+  return shuffle(fouten.map(f => ({
+    woord: f.woord,
+    richting: Math.random() < 0.5 ? 'NL→IT' : 'IT→NL'
+  })));
+}
+
+// ═══════════════════════════════════════════
+//  START SESSIE
+// ═══════════════════════════════════════════
+function startSessie() {
+  foutenHuidigeSessie = [];
+  isHerhalingsronde = false;
+
+  const extra = persistentFouten.map(f => f.woord);
+  sessieVragen = buildSession(geselecteerdeTypes, extra);
+  aantalTotaal = sessieVragen.length;
+  aantalGoed = 0;
+  huidigeIndex = 0;
+
+  showScreen('vraagScherm');
+  document.getElementById('herhalingBanner').style.display = 'none';
+  toonVraag();
+}
+
+// ═══════════════════════════════════════════
+//  VRAAGSCHERM
+// ═══════════════════════════════════════════
+function toonVraag() {
+  if (autoNext) { clearTimeout(autoNext); autoNext = null; }
+  pogingen = 0;
+
+  const vraag = sessieVragen[huidigeIndex];
+  const w = vraag.woord;
+  const richting = vraag.richting;
+
+  // Progress
+  const pct = Math.round((huidigeIndex / sessieVragen.length) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+
+  // Fase-label: deel 1 (IT→NL) of deel 2 (NL→IT), alleen voor normale sessie
+  let faseTekst = '';
+  if (!isHerhalingsronde) {
+    const helft = Math.ceil(sessieVragen.length / 2);
+    if (huidigeIndex < helft) {
+      faseTekst = ` · Deel 1: Italiaans → Nederlands`;
+    } else {
+      faseTekst = ` · Deel 2: Nederlands → Italiaans`;
+    }
+  }
+  document.getElementById('vraagTeller').textContent =
+    `Vraag ${huidigeIndex + 1} van ${sessieVragen.length}${faseTekst}`;
+  document.getElementById('scoreLabel').textContent =
+    `Score: ${aantalGoed}/${huidigeIndex}`;
+
+  // Badges
+  const niveauLabels = {1:'Niveau 1 — makkelijk', 2:'Niveau 2 — middel', 3:'Niveau 3 — moeilijk'};
+  document.getElementById('badgeRow').innerHTML = `
+    <span class="badge badge-type">${w.type}</span>
+    <span class="badge badge-niveau-${w.niveau}">${niveauLabels[w.niveau]}</span>
+    <span class="badge badge-richting">${richting}</span>
+    ${isHerhalingsronde ? '<span class="badge badge-herhaling">🔄 Herhaling</span>' : ''}
+  `;
+
+  // Woord
+  const vraagTekst = richting === 'NL→IT' ? w.nl : w.it;
+  document.getElementById('vraagWoord').textContent = vraagTekst;
+
+  // Reset invoer en feedback
+  const inp = document.getElementById('antwoordInput');
+  inp.value = '';
+  inp.className = 'antwoord-input';
+  inp.disabled = false;
+
+  const fb = document.getElementById('feedbackBox');
+  fb.className = 'feedback-box';
+  fb.innerHTML = '';
+
+  document.getElementById('controleerBtn').style.display = '';
+  document.getElementById('volgendBtn').style.display = 'none';
+
+  // Kaart-animatie
+  const card = document.getElementById('vraagCard');
+  card.classList.remove('pop');
+  void card.offsetWidth;
+  card.classList.add('pop');
+
+  inp.focus();
+}
+
+function controleer() {
+  const vraag = sessieVragen[huidigeIndex];
+  const w = vraag.woord;
+  const richting = vraag.richting;
+  const correct = richting === 'NL→IT' ? w.it : w.nl;
+
+  const inp = document.getElementById('antwoordInput');
+  const antwoord = inp.value.trim();
+  if (!antwoord) return;
+
+  const resultaat = checkAnswer(antwoord, correct);
+  const fb = document.getElementById('feedbackBox');
+
+  if (resultaat === 'exact') {
+    inp.className = 'antwoord-input correct';
+    fb.className = 'feedback-box feedback-correct show';
+    fb.innerHTML = `<strong>✓ Uitstekend!</strong> Precies goed — <em>${correct}</em>`;
+    aantalGoed++;
+    verwijderUitFouten(w);
+    doorgaan(true);
+
+  } else if (resultaat === 'spelfout') {
+    inp.className = 'antwoord-input spelfout';
+    fb.className = 'feedback-box feedback-spelfout show';
+    fb.innerHTML = `<strong>✓ Goed!</strong> Maar let op de spelling: <strong>${correct}</strong>`;
+    aantalGoed++;
+    verwijderUitFouten(w);
+    doorgaan(true);
+
+  } else {
+    pogingen++;
+    if (pogingen === 1) {
+      inp.className = 'antwoord-input fout';
+      fb.className = 'feedback-box feedback-fout show';
+      fb.innerHTML = `<strong>✗ Niet helemaal…</strong> Probeer nog een keer!`;
+      inp.value = '';
+      // Schud het invoerveld
+      inp.classList.remove('shake');
+      void inp.offsetWidth;
+      inp.classList.add('shake');
+      inp.focus();
+    } else {
+      // 2e poging ook fout
+      inp.className = 'antwoord-input fout';
+      fb.className = 'feedback-box feedback-fout show';
+      fb.innerHTML = `<strong>✗ Het goede antwoord is:</strong> <strong>${correct}</strong>`;
+      registreerFout(w, antwoord, correct);
+      doorgaan(false);
+    }
+  }
+}
+
+function doorgaan(goed) {
+  document.getElementById('antwoordInput').disabled = true;
+  document.getElementById('controleerBtn').style.display = 'none';
+  document.getElementById('volgendBtn').style.display = '';
+  document.getElementById('scoreLabel').textContent =
+    `Score: ${aantalGoed}/${huidigeIndex + 1}`;
+
+  if (goed) {
+    autoNext = setTimeout(() => volgende(), 1200);
+  }
+}
+
+function volgende() {
+  if (autoNext) { clearTimeout(autoNext); autoNext = null; }
+  const vorigeIndex = huidigeIndex;
+  huidigeIndex++;
+
+  // Toon tussenbanner bij overgang van deel 1 naar deel 2 (normale sessie)
+  if (!isHerhalingsronde) {
+    const helft = Math.ceil(sessieVragen.length / 2);
+    if (vorigeIndex === helft - 1 && huidigeIndex < sessieVragen.length) {
+      document.getElementById('herhalingBanner').style.display = '';
+      document.getElementById('herhalingBanner').textContent =
+        '🔁 Deel 2 — Nu andersom: Nederlands → Italiaans';
+    } else if (huidigeIndex < helft) {
+      document.getElementById('herhalingBanner').style.display = 'none';
+    }
+  }
+
+  if (huidigeIndex >= sessieVragen.length) {
+    // Sessie klaar of herhalingsronde klaar
+    const foutenNog = foutenHuidigeSessie.filter(f => !f.opgelost);
+
+    if (foutenNog.length > 0 || persistentFouten.length > 0) {
+      // Start herhalingsronde
+      const allesFouten = [
+        ...foutenNog,
+        ...persistentFouten.filter(pf =>
+          !foutenNog.some(f => f.woord.nl === pf.woord.nl && f.woord.it === pf.woord.it)
+        )
+      ];
+
+      if (allesFouten.length > 0) {
+        isHerhalingsronde = true;
+        sessieVragen = buildHerhalingsronde(allesFouten);
+        aantalTotaal += sessieVragen.length;
+        huidigeIndex = 0;
+        document.getElementById('herhalingBanner').style.display = '';
+        toonVraag();
+        return;
+      }
+    }
+
+    // Klaar!
+    toonEindscherm();
+  } else {
+    toonVraag();
+  }
+}
+
+function registreerFout(woord, jouwAntwoord, correct) {
+  // Voeg toe aan sessie-fouten (met opgelost-vlag voor herhaling)
+  const bestaand = foutenHuidigeSessie.find(f => f.woord.nl === woord.nl && f.woord.it === woord.it);
+  if (!bestaand) {
+    foutenHuidigeSessie.push({ woord, jouwAntwoord, correct, opgelost: false });
+  }
+  // Voeg toe aan persistente fouten
+  const persBestaand = persistentFouten.find(f => f.woord.nl === woord.nl && f.woord.it === woord.it);
+  if (!persBestaand) {
+    persistentFouten.push({ woord, jouwAntwoord, correct });
+  }
+}
+
+function verwijderUitFouten(woord) {
+  // Markeer als opgelost in sessie-fouten
+  const f = foutenHuidigeSessie.find(f => f.woord.nl === woord.nl && f.woord.it === woord.it);
+  if (f) f.opgelost = true;
+  // Verwijder uit persistente fouten
+  persistentFouten = persistentFouten.filter(
+    f => !(f.woord.nl === woord.nl && f.woord.it === woord.it)
+  );
+}
+
+// ═══════════════════════════════════════════
+//  EINDSCHERM
+// ═══════════════════════════════════════════
+function toonEindscherm() {
+  const totaalGesteld = sessieVragen.length + huidigeIndex; // rough
+  const pct = aantalTotaal > 0 ? Math.round((aantalGoed / aantalTotaal) * 100) : 100;
+
+  document.getElementById('scoreNum').textContent = pct + '%';
+  document.getElementById('scoreRing').style.setProperty('--score-pct', pct + '%');
+
+  let titel = 'Goed gedaan!';
+  if (pct === 100) titel = 'Perfetto! 🌟';
+  else if (pct >= 80) titel = 'Molto bene!';
+  else if (pct >= 60) titel = 'Non male!';
+  else titel = 'Ancora — oefenen maar!';
+  document.getElementById('eindTitel').textContent = titel;
+
+  const definitiefFouten = foutenHuidigeSessie.filter(f => !f.opgelost);
+  document.getElementById('eindSubtitel').textContent =
+    `${aantalGoed} van de ${aantalTotaal} vragen goed beantwoord` +
+    (definitiefFouten.length ? ` · ${definitiefFouten.length} fout` : ' · Alles correct!');
+
+  const container = document.getElementById('foutenContainer');
+  if (definitiefFouten.length === 0) {
+    container.innerHTML = '<div class="geen-fouten">✓ Geen fouten — fantastico!</div>';
+  } else {
+    container.innerHTML = `
+      <p class="section-title" style="margin-bottom:12px">Foute woorden</p>
+      ${definitiefFouten.map(f => `
+        <div class="fout-item">
+          <span class="fout-woord">${f.woord.nl} / ${f.woord.it}</span>
+          <span class="fout-pijl">→</span>
+          <span>
+            <span class="fout-antwoord">${f.jouwAntwoord}</span>
+            <span class="fout-pijl"> → </span>
+            <span class="fout-correct">${f.correct}</span>
+          </span>
+        </div>
+      `).join('')}
+    `;
+  }
+
+  showScreen('eindScherm');
+}
+
+function nieuweSessie() {
+  foutenHuidigeSessie = [];
+  geselecteerdeTypes.clear();
+  document.querySelectorAll('.type-label').forEach(l => {
+    l.classList.remove('selected');
+    l.querySelector('input').checked = false;
+  });
+  document.getElementById('startBtn').disabled = true;
+  showScreen('startScherm');
+}
+
+function zelfdeInstellingen() {
+  startSessie();
+}
+
+// ═══════════════════════════════════════════
+//  TOETSENBORD
+// ═══════════════════════════════════════════
+document.addEventListener('keydown', e => {
+  if (!document.getElementById('vraagScherm').classList.contains('active')) return;
+  if (e.key === 'Enter') {
+    const volgendBtn = document.getElementById('volgendBtn');
+    const controleerBtn = document.getElementById('controleerBtn');
+    if (volgendBtn.style.display !== 'none') {
+      volgende();
+    } else if (controleerBtn.style.display !== 'none') {
+      controleer();
+    }
+  }
+});
+</script>
+</body>
+</html>
